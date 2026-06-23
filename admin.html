@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel - Rajiv Gandhi Narwana</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        /* Admin specific styles */
+        .admin-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .admin-header {
+            background: var(--primary);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .admin-header .logo {
+            font-size: 1.3rem;
+        }
+        .admin-header .logo span {
+            color: var(--white);
+        }
+        .admin-header .admin-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .admin-header .admin-actions .user-badge {
+            color: var(--off-white);
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 16px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-header .admin-actions .user-badge i {
+            color: var(--gold);
+        }
+        .admin-login-wrapper {
+            max-width: 440px;
+            margin: 80px auto;
+            background: var(--white);
+            padding: 48px 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-top: 6px solid var(--gold);
+        }
+        .admin-login-wrapper h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 6px;
+            font-size: 1.8rem;
+        }
+        .admin-login-wrapper p {
+            text-align: center;
+            color: #777;
+            margin-bottom: 28px;
+            font-size: 0.95rem;
+        }
+        .admin-login-wrapper .form-group {
+            margin-bottom: 18px;
+        }
+        .admin-login-wrapper .form-group input {
+            background: var(--off-white);
+        }
+        .admin-login-wrapper .login-error {
+            color: #dc3545;
+            font-size: 0.9rem;
+            text-align: center;
+            margin-top: 12px;
+            display: none;
+        }
+        .admin-dashboard {
+            display: none;
+            padding: 30px 0 60px;
+        }
+        .admin-dashboard.active {
+            display: block;
+        }
+        .admin-login-wrapper.hidden {
+            display: none;
+        }
+        .admin-dashboard h2 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+        .admin-dashboard .subtitle {
+            color: #777;
+            margin-bottom: 30px;
+        }
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .admin-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 28px 30px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--gold);
+            transition: var(--transition);
+        }
+        .admin-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        .admin-card h3 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-card h3 i {
+            color: var(--gold);
+        }
+        .admin-card .form-group {
+            margin-bottom: 14px;
+        }
+        .admin-card .form-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+        .admin-card .form-group input,
+        .admin-card .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0dcd5;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: var(--font-primary);
+            transition: var(--transition);
+            background: var(--off-white);
+        }
+        .admin-card .form-group input:focus,
+        .admin-card .form-group textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12);
+            background: var(--white);
+        }
+        .admin-card .form-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+        .admin-card .btn {
+            margin-top: 4px;
+        }
+        .admin-notice-list,
+        .admin-gallery-list {
+            margin-top: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .admin-notice-item,
+        .admin-gallery-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: var(--off-white);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--gold);
+            transition: var(--transition);
+        }
+        .admin-notice-item:hover,
+        .admin-gallery-item:hover {
+            background: #f0ece4;
+        }
+        .admin-notice-item .info,
+        .admin-gallery-item .info {
+            flex: 1;
+            min-width: 0;
+        }
+        .admin-notice-item .info strong {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+        .admin-notice-item .info small,
+        .admin-gallery-item .info small {
+            color: #888;
+            font-size: 0.8rem;
+        }
+        .admin-notice-item .actions,
+        .admin-gallery-item .actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .admin-notice-item .actions button,
+        .admin-gallery-item .actions button {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            background: transparent;
+            color: #555;
+        }
+        .admin-notice-item .actions button:hover {
+            background: rgba(0, 0, 0, 0.06);
+        }
+        .admin-notice-item .actions .edit-btn {
+            color: var(--gold-dark);
+        }
+        .admin-notice-item .actions .edit-btn:hover {
+            background: rgba(212, 175, 55, 0.15);
+        }
+        .admin-notice-item .actions .delete-btn {
+            color: #dc3545;
+        }
+        .admin-notice-item .actions .delete-btn:hover {
+            background: rgba(220, 53, 69, 0.12);
+        }
+        .admin-gallery-item .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .admin-gallery-item .info img {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        .admin-gallery-item .actions .delete-btn {
+            color: #dc3545;
+        }
+        .admin-gallery-item .actions .delete-btn:hover {
+            background: rgba(220, 53, 69, 0.12);
+        }
+        .admin-empty {
+            text-align: center;
+            color: #999;
+            padding: 16px 0;
+            font-size: 0.9rem;
+        }
+        .admin-loading {
+            text-align: center;
+            color: #888;
+            padding: 12px 0;
+        }
+        .admin-toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 28px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 500;
+            box-shadow: var(--shadow-hover);
+            z-index: 9999;
+            animation: slideUp 0.4s ease;
+            max-width: 400px;
+        }
+        .admin-toast.success {
+            background: #28a745;
+        }
+        .admin-toast.error {
+            background: #dc3545;
+        }
+        .admin-toast.info {
+            background: var(--primary);
+        }
+        @keyframes slideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (max-width: 768px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 12px 16px;
+            }
+            .admin-header .admin-actions {
+                justify-content: space-between;
+            }
+            .admin-login-wrapper {
+                padding: 32px 24px;
+                margin: 60px 16px;
+            }
+            .admin-card {
+                padding: 20px 18px;
+            }
+            .admin-notice-item,
+            .admin-gallery-item {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .admin-notice-item .actions,
+            .admin-gallery-item .actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================ -->
+    <!-- ADMIN HEADER -->
+    <!-- ============================================================ -->
+    <header class="admin-header" id="adminHeader">
+        <div class="admin-container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;width:100%;">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>RGN</span> <span style="color:var(--gold);font-weight:400;font-size:0.9rem;">Admin</span>
+            </div>
+            <div class="admin-actions" id="adminActions">
+                <div class="user-badge" id="userBadge" style="display:none;">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userEmail">admin@college.edu</span>
+                </div>
+                <button class="btn btn-sm btn-gold" id="logoutBtn" style="display:none;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- LOGIN SECTION -->
+    <!-- ============================================================ -->
+    <section class="admin-login-wrapper" id="loginWrapper">
+        <h2><i class="fas fa-lock" style="color:var(--gold);margin-right:8px;"></i> Admin Login</h2>
+        <p>Enter your credentials to access the dashboard</p>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail"><i class="fas fa-envelope"></i> Email Address</label>
+                <input type="email" id="loginEmail" placeholder="admin@college.edu" required />
+            </div>
+            <div class="form-group">
+                <label for="loginPassword"><i class="fas fa-key"></i> Password</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            <div class="login-error" id="loginError">Invalid email or password.</div>
+        </form>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- DASHBOARD -->
+    <!-- ============================================================ -->
+    <section class="admin-dashboard" id="adminDashboard">
+        <div class="admin-container">
+            <h2><i class="fas fa-tachometer-alt" style="color:var(--gold);"></i> Dashboard</h2>
+            <p class="subtitle">Manage notices and gallery for Rajiv Gandhi Narwana College</p>
+
+            <div class="admin-grid">
+
+                <!-- -------- NOTICE CARD -------- -->
+                <div class="admin-card">
+                    <h3><i class="fas fa-bullhorn"></i> Manage Notices</h3>
+                    <form id="noticeForm">
+                        <input type="hidden" id="noticeEditId" value="" />
+                        <div class="form-group">
+                            <label for="noticeTitle">Notice Title</label>
+                            <input type="text" id="noticeTitle" placeholder="Enter notice title" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="noticeContent">Content</label>
+                            <textarea id="noticeContent" rows="3" placeholder="Write notice content..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="noticeSubmitBtn">
+                            <i class="fas fa-plus-circle"></i> Add Notice
+                        </button>
+                        <button type="button" class="btn btn-outline btn-block" id="noticeCancelEdit" style="display:none;margin-top:8px;background:transparent;color:var(--primary);border:2px solid #ccc;">
+                            <i class="fas fa-times"></i> Cancel Edit
+                        </button>
+                    </form>
+                    <div style="margin-top:20px;border-top:1px solid #eee;padding-top:16px;">
+                        <h4 style="font-size:0.95rem;color:var(--primary);margin-bottom:10px;">Recent Notices</h4>
+                        <div class="admin-notice-list" id="adminNoticeList">
+                            <div class="admin-loading">Loading notices...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- -------- GALLERY CARD -------- -->
+                <div class="admin-card">
+                    <h3><i class="fas fa-images"></i> Manage Gallery</h3>
+                    <form id="galleryForm">
+                        <div class="form-group">
+                            <label for="galleryImageUrl">Image URL</label>
+                            <input type="url" id="galleryImageUrl" placeholder="https://example.com/image.jpg" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="galleryCaption">Caption (optional)</label>
+                            <input type="text" id="galleryCaption" placeholder="Campus view, event, etc." />
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="gallerySubmitBtn">
+                            <i class="fas fa-upload"></i> Add Image
+                        </button>
+                    </form>
+                    <div style="margin-top:20px;border-top:1px solid #eee;padding-top:16px;">
+                        <h4 style="font-size:0.95rem;color:var(--primary);margin-bottom:10px;">Recent Images</h4>
+                        <div class="admin-gallery-list" id="adminGalleryList">
+                            <div class="admin-loading">Loading gallery...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- FIREBASE & SCRIPTS -->
+    <!-- ============================================================ -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="firebase.js"></script>
+
+    <script>
+        // ============================================================
+        // ADMIN SCRIPT - Full CRUD for Notices & Gallery
+        // ============================================================
+
+        // ---------- DOM REFS ----------
+        const loginWrapper = document.getElementById('loginWrapper');
+        const adminDashboard = document.getElementById('adminDashboard');
+        const loginForm = document.getElementById('loginForm');
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPassword = document.getElementById('loginPassword');
+        const loginError = document.getElementById('loginError');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userBadge = document.getElementById('userBadge');
+        const userEmailSpan = document.getElementById('userEmail');
+
+        const noticeForm = document.getElementById('noticeForm');
+        const noticeTitle = document.getElementById('noticeTitle');
+        const noticeContent = document.getElementById('noticeContent');
+        const noticeEditId = document.getElementById('noticeEditId');
+        const noticeSubmitBtn = document.getElementById('noticeSubmitBtn');
+        const noticeCancelEdit = document.getElementById('noticeCancelEdit');
+        const adminNoticeList = document.getElementById('adminNoticeList');
+
+        const galleryForm = document.getElementById('galleryForm');
+        const galleryImageUrl = document.getElementById('galleryImageUrl');
+        const galleryCaption = document.getElementById('galleryCaption');
+        const gallerySubmitBtn = document.getElementById('gallerySubmitBtn');
+        const adminGalleryList = document.getElementById('adminGalleryList');
+
+        let currentUser = null;
+
+        // ---------- AUTH STATE ----------
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                loginWrapper.classList.add('hidden');
+                adminDashboard.classList.add('active');
+                userBadge.style.display = 'flex';
+                userEmailSpan.textContent = user.email || 'Admin';
+                logoutBtn.style.display = 'inline-flex';
+                loginError.style.display = 'none';
+                loadAdminNotices();
+                loadAdminGallery();
+            } else {
+                currentUser = null;
+                loginWrapper.classList.remove('hidden');
+                adminDashboard.classList.remove('active');
+                userBadge.style.display = 'none';
+                logoutBtn.style.display = 'none';
+                loginError.style.display = 'none';
+            }
+        });
+
+        // ---------- LOGIN ----------
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = loginEmail.value.trim();
+            const password = loginPassword.value.trim();
+            if (!email || !password) {
+                loginError.textContent = 'Please fill in both fields.';
+                loginError.style.display = 'block';
+                return;
+            }
+            loginError.style.display = 'none';
+            const btn = loginForm.querySelector('button[type="submit"]');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            btn.disabled = true;
+
+            auth.signInWithEmailAndPassword(email, password)
+                .then(() => {
+                    loginForm.reset();
+                    toast('✅ Login successful!', 'success');
+                })
+                .catch((err) => {
+                    console.error('Login error:', err);
+                    loginError.textContent = err.message || 'Invalid credentials.';
+                    loginError.style.display = 'block';
+                })
+                .finally(() => {
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                });
+        });
+
+        // ---------- LOGOUT ----------
+        logoutBtn.addEventListener('click', () => {
+            auth.signOut().then(() => {
+                toast('Logged out.', 'info');
+            });
+        });
+
+        // ---------- TOAST ----------
+        function toast(message, type = 'info') {
+            const existing = document.querySelector('.admin-toast');
+            if (existing) existing.remove();
+            const el = document.createElement('div');
+            el.className = `admin-toast ${type}`;
+            el.textContent = message;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        // ---------- ESCAPE HTML ----------
+        function esc(str) {
+            if (!str) return '';
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        // ---------- LOAD ADMIN NOTICES ----------
+        function loadAdminNotices() {
+            adminNoticeList.innerHTML = '<div class="admin-loading">Loading...</div>';
+            db.collection('notices')
+                .orderBy('createdAt', 'desc')
+                .limit(30)
+                .get()
+                .then((snap) => {
+                    if (snap.empty) {
+                        adminNoticeList.innerHTML = '<div class="admin-empty">No notices yet.</div>';
+                        return;
+                    }
+                    let html = '';
+                    snap.forEach((doc) => {
+                        const d = doc.data();
+                        const date = d.createdAt?.toDate?.() || new Date();
+                        const formatted = date.toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short'
+                        });
+                        html += `
+                            <div class="admin-notice-item" data-id="${doc.id}">
+                                <div class="info">
+                                    <strong>${esc(d.title || 'Untitled')}</strong>
+                                    <small>${formatted}</small>
+                                </div>
+                                <div class="actions">
+                                    <button class="edit-btn" onclick="editNotice('${doc.id}')"><i class="fas fa-edit"></i></button>
+                                    <button class="delete-btn" onclick="deleteNotice('${doc.id}')"><i class="fas fa-trash-alt"></i></button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    adminNoticeList.innerHTML = html;
+                })
+                .catch((err) => {
+                    console.error('Load notices error:', err);
+                    adminNoticeList.innerHTML = '<div class="admin-empty" style="color:#c0392b;">Failed to load.</div>';
+                });
+        }
+
+        // ---------- ADD / EDIT NOTICE ----------
+        noticeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = noticeTitle.value.trim();
+            const content = noticeContent.value.trim();
+            const editId = noticeEditId.value;
+
+            if (!title || !content) {
+                toast('Please fill in all fields.', 'error');
+                return;
+            }
+
+            const btn = noticeSubmitBtn;
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            btn.disabled = true;
+
+            const data = {
+                title,
+                content,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            let promise;
+            if (editId) {
+                promise = db.collection('notices').doc(editId).update(data);
+            } else {
+                data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                promise = db.collection('notices').add(data);
+            }
+
+            promise
+                .then(() => {
+                    toast(editId ? '✅ Notice updated!' : '✅ Notice added!', 'success');
+                    noticeForm.reset();
+                    noticeEditId.value = '';
+                    noticeCancelEdit.style.display = 'none';
+                    noticeSubmitBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add Notice';
+                    loadAdminNotices();
+                })
+                .catch((err) => {
+                    console.error('Notice save error:', err);
+                    toast('❌ Failed to save notice.', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                });
+        });
+
+        // ---------- EDIT NOTICE ----------
+        window.editNotice = function(id) {
+            db.collection('notices').doc(id).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const d = doc.data();
+                        noticeTitle.value = d.title || '';
+                        noticeContent.value = d.content || '';
+                        noticeEditId.value = id;
+                        noticeSubmitBtn.innerHTML = '<i class="fas fa-save"></i> Update Notice';
+                        noticeCancelEdit.style.display = 'block';
+                        noticeTitle.focus();
+                        toast('✏️ Editing notice...', 'info');
+                    } else {
+                        toast('Notice not found.', 'error');
+                    }
+                })
+                .catch(() => toast('Error loading notice.', 'error'));
+        };
+
+        // ---------- CANCEL EDIT ----------
+        noticeCancelEdit.addEventListener('click', () => {
+            noticeForm.reset();
+            noticeEditId.value = '';
+            noticeCancelEdit.style.display = 'none';
+            noticeSubmitBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add Notice';
+        });
+
+        // ---------- DELETE NOTICE ----------
+        window.deleteNotice = function(id) {
+            if (!confirm('Delete this notice permanently?')) return;
+            db.collection('notices').doc(id).delete()
+                .then(() => {
+                    toast('🗑️ Notice deleted.', 'info');
+                    loadAdminNotices();
+                })
+                .catch(() => toast('❌ Delete failed.', 'error'));
+        };
+
+        // ---------- LOAD ADMIN GALLERY ----------
+        function loadAdminGallery() {
+            adminGalleryList.innerHTML = '<div class="admin-loading">Loading...</div>';
+            db.collection('gallery')
+                .orderBy('createdAt', 'desc')
+                .limit(30)
+                .get()
+                .then((snap) => {
+                    if (snap.empty) {
+                        adminGalleryList.innerHTML = '<div class="admin-empty">No images yet.</div>';
+                        return;
+                    }
+                    let html = '';
+                    snap.forEach((doc) => {
+                        const d = doc.data();
+                        const url = d.imageUrl || '';
+                        const caption = d.caption || 'Image';
+                        html += `
+                            <div class="admin-gallery-item" data-id="${doc.id}">
+                                <div class="info">
+                                    <img src="${esc(url)}" alt="${esc(caption)}" onerror="this.style.display='none'" />
+                                    <span>${esc(caption)}</span>
+                                </div>
+                                <div class="actions">
+                                    <button class="delete-btn" onclick="deleteGalleryImage('${doc.id}')"><i class="fas fa-trash-alt"></i></button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    adminGalleryList.innerHTML = html;
+                })
+                .catch((err) => {
+                    console.error('Load gallery error:', err);
+                    adminGalleryList.innerHTML = '<div class="admin-empty" style="color:#c0392b;">Failed to load.</div>';
+                });
+        }
+
+        // ---------- ADD GALLERY IMAGE ----------
+        galleryForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const url = galleryImageUrl.value.trim();
+            const caption = galleryCaption.value.trim() || 'College Image';
+
+            if (!url) {
+                toast('Please enter an image URL.', 'error');
+                return;
+            }
+
+            const btn = gallerySubmitBtn;
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            btn.disabled = true;
+
+            db.collection('gallery')
+                .add({
+                    imageUrl: url,
+                    caption: caption,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                })
+                .then(() => {
+                    toast('✅ Image added to gallery!', 'success');
+                    galleryForm.reset();
+                    loadAdminGallery();
+                })
+                .catch((err) => {
+                    console.error('Gallery add error:', err);
+                    toast('❌ Failed to add image.', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                });
+        });
+
+        // ---------- DELETE GALLERY IMAGE ----------
+        window.deleteGalleryImage = function(id) {
+            if (!confirm('Remove this image from gallery?')) return;
+            db.collection('gallery').doc(id).delete()
+                .then(() => {
+                    toast('🗑️ Image removed.', 'info');
+                    loadAdminGallery();
+                })
+                .catch(() => toast('❌ Delete failed.', 'error'));
+        };
+
+        // ---------- EXPOSE FOR INLINE ----------
+        window.editNotice = editNotice;
+        window.deleteNotice = deleteNotice;
+        window.deleteGalleryImage = deleteGalleryImage;
+        window.loadAdminNotices = loadAdminNotices;
+        window.loadAdminGallery = loadAdminGallery;
+
+        console.log('✅ Admin panel ready.');
+    </script>
+
+</body>
+</html>
